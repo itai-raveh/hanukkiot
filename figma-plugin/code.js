@@ -13,7 +13,9 @@ async function collect() {
   for (const page of figma.root.children) {
     await page.loadAsync();
     for (const f of page.findAllWithCriteria({ types: ["FRAME"] })) {
-      if (FRAME_RX.test(f.name.trim())) frames.push(f);
+      // only frames sitting directly in a section or on the page; skips copies pasted inside another frame
+      const okParent = f.parent && (f.parent.type === "SECTION" || f.parent.type === "PAGE");
+      if (okParent && FRAME_RX.test(f.name.trim())) frames.push(f);
     }
   }
   return frames;
@@ -26,7 +28,7 @@ function isFilled(f) {
 
 function parseSection(name, id) {
   const parts = name.split("·").map(s => s.trim());
-  let person = parts[1] || "";
+  let person = parts.length > 1 ? parts[1] : name.replace(/^\d{1,2}[\s.\-_/]*/, "").trim();
   let handle = (parts[2] || "").replace(/^@/, "");
   if (/^name$/i.test(person)) person = "";
   if (/^handle$/i.test(handle)) handle = "";
