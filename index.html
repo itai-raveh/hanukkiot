@@ -23,7 +23,7 @@ html,body{margin:0;color:var(--ink);height:100%}body{background:transparent}
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 72% 100% at 50% 100%,color-mix(in srgb,var(--glow) 85%,var(--bg)) 0%,color-mix(in srgb,var(--glow) 45%,var(--bg)) 26%,color-mix(in srgb,var(--glow) 14%,var(--bg)) 58%,transparent 90%)}
 :root[data-mode=night] .sky{background:radial-gradient(ellipse 48% 78% at 50% 100%,color-mix(in srgb,var(--glow) 90%,var(--bg)) 0%,color-mix(in srgb,var(--glow) 38%,var(--bg)) 22%,color-mix(in srgb,var(--glow) 12%,var(--bg)) 52%,transparent 82%)}
-.sky::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:256px;opacity:.25;mix-blend-mode:soft-light}
+
 body{font:16px/1.3 "David Libre",David,"Times New Roman",serif;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -40,6 +40,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .pills{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(560px,48vw)}
 .pill{border:var(--line);border-radius:99px;padding:1px 14px 3px;font-size:14px;white-space:nowrap;min-height:24px;min-width:72px;direction:rtl}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pillrow{display:flex;gap:5px;align-items:flex-start}
 .ctl{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
 .demo{font-size:13px;margin:0}
 
@@ -85,6 +86,9 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
   .pills{max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;direction:rtl;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
   .pills::-webkit-scrollbar{display:none}
   .pill{flex:none;font-size:15px;min-height:34px;padding:3px 14px 5px}
+  .pillrow{margin:0 -14px;padding:0 14px;overflow-x:auto;scrollbar-width:none}.pillrow::-webkit-scrollbar{display:none}
+  .pillrow .pills{margin:0;padding:0;overflow:visible}
+  #allp{order:-1;flex:none}
   .stage{margin-top:12px}
   .cap{font-size:17px;left:10px;bottom:10px}
   .vbar{padding:8px 10px}
@@ -104,7 +108,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
     </div>
     <div class="side">
       <div class="meta"><span id="title"></span><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
-      <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
+      <div class="pillrow"><div class="pills" id="pills" role="group" aria-label="סטודנטים"></div><button class="pill" id="allp" aria-pressed="true" hidden>הכל</button></div>
     </div>
   </header>
   <div class="stage" id="stage" tabindex="0" aria-label="החנוכיות. גררו או גללו כדי לדפדף">
@@ -159,16 +163,6 @@ function applyMode(){
   MODE = m; document.documentElement.dataset.mode = m;
   document.querySelector('meta[name=theme-color]').content = m === "night" ? "#141414" : "#efefe8";
   return true;
-}
-// dissolve grain: scattered single pixels, generated once
-{
-  const c = document.createElement("canvas"); c.width = c.height = 256;
-  const x = c.getContext("2d"), d = x.createImageData(256, 256);
-  for (let i = 0; i < d.data.length; i += 4){
-    if (Math.random() < 0.28){ const v = Math.random() < 0.5 ? 0 : 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 40 + Math.random() * 90; }
-  }
-  x.putImageData(d, 0, 0);
-  document.documentElement.style.setProperty("--grain", `url(${c.toDataURL()})`);
 }
 applyMode();
 
@@ -302,18 +296,18 @@ function toggle(i){
 }
 function syncPills(){
   document.querySelectorAll(".pill[data-i]").forEach(p => p.setAttribute("aria-pressed", FILTER.has(+p.dataset.i)));
-  $(".pill[data-all]")?.setAttribute("aria-pressed", !FILTER.size);
+  $("#allp").setAttribute("aria-pressed", !FILTER.size);
 }
 function renderPills(){
-  $("#pills").innerHTML = (S.length > 1 ? `<button class="pill" data-all aria-pressed="true">הכל</button>` : "") +
-    S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.name)}</button>`).join("");
+  $("#allp").hidden = S.length < 2;
+  $("#pills").innerHTML = S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.name)}</button>`).join("");
   syncPills();
 }
 $("#pills").addEventListener("click", e => {
   const p = e.target.closest(".pill"); if (!p) return;
-  if (p.hasAttribute("data-all")){ if (FILTER.size){ FILTER.clear(); syncPills(); x = 0; v = 0; tween = null; build(); } return; }
   toggle(+p.dataset.i);
 });
+$("#allp").addEventListener("click", () => { if (FILTER.size){ FILTER.clear(); syncPills(); x = 0; v = 0; tween = null; build(); } });
 $("#play").addEventListener("click", () => {
   paused = !paused; $("#play").textContent = paused ? "המשך" : "עצירה"; $("#play").setAttribute("aria-pressed", paused);
 });
