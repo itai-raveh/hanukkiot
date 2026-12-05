@@ -1,0 +1,129 @@
+<style>
+  body{font:12px/1.4 Inter,system-ui,sans-serif;margin:0;padding:14px;color:var(--figma-color-text,#000);background:var(--figma-color-bg,#fff)}
+  label{display:block;margin:0 0 10px}
+  label span{display:block;margin-bottom:4px;color:var(--figma-color-text-secondary,#666)}
+  input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid var(--figma-color-border,#ccc);border-radius:4px;background:transparent;color:inherit;font:inherit}
+  .row{display:flex;gap:8px;align-items:center}
+  button{flex:1;padding:9px;border:1px solid var(--figma-color-border-strong,#000);border-radius:4px;background:var(--figma-color-bg-brand,#000);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;color:inherit;flex:0 0 auto}
+  button:disabled{opacity:.5;cursor:default}
+  #log{margin-top:12px;height:150px;overflow:auto;border:1px solid var(--figma-color-border,#ddd);border-radius:4px;padding:8px;white-space:pre-wrap;font:11px/1.5 ui-monospace,monospace}
+  .chk{display:flex;gap:6px;align-items:center;margin:10px 0}
+</style>
+<label><span>GitHub token (fine-grained, Contents: read and write)</span><input id="token" type="password" autocomplete="off"></label>
+<label><span>Repository</span><input id="repo" type="text" placeholder="itai-raveh/hanukkiot"></label>
+<label><span>Branch</span><input id="branch" type="text" value="main"></label>
+<div class="row"><button id="sync">Sync to site</button><button id="close" class="ghost">Close</button></div>
+<label class="chk"><input id="auto" type="checkbox"> Auto sync every 10 minutes while this window stays open</label>
+<div id="log">Ready.</div>
+<script>
+const $ = id => document.getElementById(id);
+const log = t => { const l = $("log"); l.textContent += "\n" + t; l.scrollTop = l.scrollHeight; };
+const settings = () => ({ token: $("token").value.trim(), repo: $("repo").value.trim(), branch: $("branch").value.trim() || "main" });
+
+parent.postMessage({ pluginMessage: { type: "load" } }, "*");
+
+let files = [], busy = false, timer = null;
+
+// ---------- git blob sha-1, so unchanged images are skipped ----------
+function sha1(bytes) {
+  const ml = bytes.length, words = ((ml + 8 >> 6) + 1) * 16, w = new Uint32Array(words);
+  for (let i = 0; i < ml; i++) w[i >> 2] |= bytes[i] << (24 - (i & 3) * 8);
+  w[ml >> 2] |= 0x80 << (24 - (ml & 3) * 8);
+  w[words - 1] = ml * 8; w[words - 2] = Math.floor(ml / 0x20000000);
+  let [a, b, c, d, e] = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0];
+  const x = new Uint32Array(80);
+  for (let i = 0; i < words; i += 16) {
+    for (let t = 0; t < 80; t++) x[t] = t < 16 ? w[i + t] : ((v => (v << 1) | (v >>> 31))(x[t - 3] ^ x[t - 8] ^ x[t - 14] ^ x[t - 16]));
+    let [A, B, C, D, E] = [a, b, c, d, e];
+    for (let t = 0; t < 80; t++) {
+      const f = t < 20 ? (B & C) | (~B & D) : t < 40 ? B ^ C ^ D : t < 60 ? (B & C) | (B & D) | (C & D) : B ^ C ^ D;
+      const k = t < 20 ? 0x5a827999 : t < 40 ? 0x6ed9eba1 : t < 60 ? 0x8f1bbcdc : 0xca62c1d6;
+      const T = (((A << 5) | (A >>> 27)) + f + E + k + x[t]) >>> 0;
+      E = D; D = C; C = (B << 30) | (B >>> 2); B = A; A = T;
+    }
+    a = (a + A) >>> 0; b = (b + B) >>> 0; c = (c + C) >>> 0; d = (d + D) >>> 0; e = (e + E) >>> 0;
+  }
+  return [a, b, c, d, e].map(n => (n >>> 0).toString(16).padStart(8, "0")).join("");
+}
+function gitSha(bytes) {
+  const head = new TextEncoder().encode(`blob ${bytes.length}\0`);
+  const all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
+  return sha1(all);
+}
+function b64(bytes) {
+  let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// ---------- github ----------
+async function gh(cfg, method, path, body) {
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+    method, headers: { Authorization: `Bearer ${cfg.token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${(await r.text()).slice(0, 160)}`);
+  return r.json();
+}
+async function commit(cfg, students) {
+  const ref = await gh(cfg, "GET", `/git/ref/heads/${cfg.branch}`);
+  const head = ref.object.sha;
+  const base = (await gh(cfg, "GET", `/git/commits/${head}`)).tree.sha;
+  const existing = new Map((await gh(cfg, "GET", `/git/trees/${base}?recursive=1`)).tree.filter(t => t.type === "blob").map(t => [t.path, t.sha]));
+
+  const json = new TextEncoder().encode(JSON.stringify(students, null, 2) + "\n");
+  const all = [...files, { path: "students.json", bytes: json }];
+  const changed = all.filter(f => existing.get(f.path) !== gitSha(f.bytes));
+  const keep = new Set(all.map(f => f.path));
+  const removed = [...existing.keys()].filter(p => /^entries\/\d{2}[^/]*\/night[1-8](_f\d+)?\.jpg$/.test(p) && !keep.has(p));
+
+  if (!changed.length && !removed.length) { log("Nothing new. Site already up to date."); return; }
+  log(`Uploading ${changed.length} file(s), removing ${removed.length}…`);
+
+  const tree = [];
+  for (let i = 0; i < changed.length; i += 4) {
+    await Promise.all(changed.slice(i, i + 4).map(async f => {
+      const blob = await gh(cfg, "POST", "/git/blobs", { content: b64(f.bytes), encoding: "base64" });
+      tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+    }));
+  }
+  for (const p of removed) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
+
+  const t = await gh(cfg, "POST", "/git/trees", { base_tree: base, tree });
+  const ids = [...new Set(changed.map(f => f.path.split("/")[1]).filter(Boolean))].sort();
+  const c = await gh(cfg, "POST", "/git/commits", { message: `Figma sync: ${changed.length} changed, ${removed.length} removed${ids.length ? " (" + ids.join(", ") + ")" : ""}`, tree: t.sha, parents: [head] });
+  await gh(cfg, "PATCH", `/git/refs/heads/${cfg.branch}`, { sha: c.sha });
+  log(`Committed ${c.sha.slice(0, 7)}. Site updates in about a minute.`);
+}
+
+function sync() {
+  const cfg = settings();
+  if (busy) return;
+  if (!cfg.token || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) { log("Fill in token and repository first."); return; }
+  parent.postMessage({ pluginMessage: { type: "save", value: cfg } }, "*");
+  busy = true; $("sync").disabled = true; files = [];
+  log(`\n${new Date().toLocaleTimeString()} Exporting frames…`);
+  parent.postMessage({ pluginMessage: { type: "export" } }, "*");
+}
+
+onmessage = async e => {
+  const m = e.data.pluginMessage; if (!m) return;
+  if (m.type === "settings") { $("token").value = m.value.token || ""; $("repo").value = m.value.repo || ""; $("branch").value = m.value.branch || "main"; }
+  if (m.type === "start") log(`${m.total} filled frame(s) found.`);
+  if (m.type === "file") files.push({ path: m.path, bytes: new Uint8Array(m.bytes) });
+  if (m.type === "error") { log("Error: " + m.message); busy = false; $("sync").disabled = false; }
+  if (m.type === "done") {
+    try { await commit(settings(), m.students); }
+    catch (err) { log("GitHub error: " + err.message); }
+    busy = false; $("sync").disabled = false;
+  }
+};
+
+$("sync").onclick = sync;
+$("close").onclick = () => parent.postMessage({ pluginMessage: { type: "close" } }, "*");
+$("auto").onchange = () => {
+  clearInterval(timer);
+  if ($("auto").checked) { timer = setInterval(sync, 10 * 60000); log("Auto sync on."); sync(); }
+  else log("Auto sync off.");
+};
+</script>

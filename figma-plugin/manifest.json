@@ -1,0 +1,13 @@
+{
+  "name": "Hanukkiot → GitHub",
+  "id": "hanukkiot-github-sync-2026",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://api.github.com"],
+    "reasoning": "Commits the exported night frames to the class GitHub repository."
+  }
+}

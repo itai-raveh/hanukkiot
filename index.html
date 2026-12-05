@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חנוכות דיגיטליות</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brutalist exhibition wall. Black hairlines on white, nothing decorative.
+   IDEA: a gallery wall that drifts past, every hanukkia shown whole, edge to edge.
+   PICTURE: the students' 9:16 frames themselves, in one slow endless strip.
+   COLOUR and TYPE: white, black, nothing else; David Libre only.
+   LAYOUT: masthead with dates and name pills, then the strip filling the rest of the screen. */
+:root{color-scheme:light;--ink:#000;--bg:#fff;--line:1px solid #000;--gap:12px;--fh:560px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);height:100%}
+body{font:16px/1.3 "David Libre",David,"Times New Roman",serif;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #000;outline-offset:2px}
+.page{height:100svh;display:flex;flex-direction:column;border:var(--line)}
+
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:14px 16px 0}
+.mast{display:grid;gap:12px;justify-items:start}
+h1{font-weight:500;font-size:22px;line-height:1.2;margin:0}
+h1 .sep{padding:0 .3em}h1 .seg{white-space:nowrap}
+.pills{display:grid;grid-template-columns:repeat(6,auto);gap:6px}
+.pill{border:var(--line);border-radius:99px;padding:2px 14px 3px;font-size:14px;white-space:nowrap;min-height:26px}
+.pill[aria-pressed=true]{background:#000;color:#fff}
+.side{display:grid;gap:6px;justify-items:end;text-align:left;font-size:15px}
+.side p{margin:0}
+.ctl{font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
+.demo{font-size:13px}
+
+.stage{flex:1;position:relative;overflow:hidden;margin-top:22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}
+.track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
+.item{flex:none;display:grid;gap:10px;justify-items:center}
+.frame{display:block;height:var(--fh);aspect-ratio:9/16;border:var(--line);background:#fff;position:relative;overflow:hidden}
+.cap{font-size:15px;direction:rtl}
+.item.sel .cap{text-decoration:underline;text-underline-offset:4px}
+.static .track{position:static;justify-content:center;flex-direction:row-reverse}
+.media{position:absolute;inset:0}
+.media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.media .lot{width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;background:#fff;z-index:10;display:none;flex-direction:column}
+.viewer.open{display:flex}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:var(--line)}
+.vbar .ctl{text-decoration:none;border:var(--line);padding:4px 14px}
+.vtrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.vtrack::-webkit-scrollbar{display:none}
+.vslide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 12px}
+.vslide .frame{height:min(calc(100svh - 190px),calc((100vw - 24px)*16/9));max-width:100%}
+.vname{font-size:22px;font-weight:500}
+.vname a{color:inherit;font-size:16px;font-weight:400}
+.nights{display:flex;border:var(--line)}
+.nights button{width:44px;height:40px;border-inline-start:var(--line);font-size:17px}
+.nights button:first-child{border-inline-start:0}
+.nights button[aria-pressed=true]{background:#000;color:#fff}
+.nights button:disabled{color:#bbb;cursor:default}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:8px 16px;z-index:12;display:none}
+
+@media(max-width:760px){
+  header{flex-direction:column;gap:12px;padding:16px 14px 0}
+  .mast{display:contents}
+  h1{order:0;font-size:17px}
+  .side{order:1;justify-items:start;text-align:right;font-size:18px;width:100%;grid-template-columns:1fr auto;align-items:end}
+  .side .demo{grid-column:1/-1}
+  .pills{order:2}
+  .pills{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+  .pill{font-size:clamp(13px,3.6vw,18px);padding:3px 4px 4px;min-height:34px;overflow:hidden;text-overflow:ellipsis}
+  .cap{font-size:clamp(22px,7vw,34px)}
+  .stage{margin-top:18px}
+  .vbar{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="mast">
+      <h1 id="title">חנוכות דיגיטליות</h1>
+      <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
+    </div>
+    <div class="side">
+      <p>קורס איור למסכים דיגיטליים<br>המחלקה לתקשורת חזותית, שנקר</p>
+      <button class="ctl" id="play" aria-pressed="false">עצירה</button>
+      <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
+    </div>
+  </header>
+  <div class="stage" id="stage" tabindex="0" aria-label="החנוכיות. גררו או גללו כדי לדפדף">
+    <div class="track" id="track"></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="חנוכייה">
+  <div class="vbar">
+    <button class="ctl" id="vclose">סגירה ✕</button>
+    <div style="display:flex;gap:8px">
+      <button class="ctl" id="vprev">הקודם</button>
+      <button class="ctl" id="vnext">הבא</button>
+    </div>
+  </div>
+  <div class="vtrack" id="vtrack"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ===== config =====
+const START = Date.UTC(2026, 11, 4, 15, 0);   // night 1: Fri 4 Dec 2026, 17:00 Israel (UTC+2)
+const DAY = 864e5, FPS = 10, SPEED = 22;        // px per second
+const LOTTIE_SRC = "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+const ORD = ["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"];
+const HEB = ["","א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ז׳","ח׳"];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const params = new URLSearchParams(location.search);
+const forced = parseInt(params.get("night"), 10);
+const isForced = forced >= 1 && forced <= 8;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const realNight = () => Math.max(0, Math.min(8, Math.floor((Date.now() - START) / DAY) + 1));
+let NIGHT = isForced ? forced : realNight();
+const show = () => Math.max(1, NIGHT);
+const openAll = () => isForced || Date.now() > START + 8 * DAY;
+
+// ===== masthead =====
+function renderTitle(){
+  const now = new Date();
+  const heb = new Date(now.getTime() + (now.getHours() >= 17 ? DAY : 0)); // Hebrew day starts at evening
+  let hd = "";
+  try {
+    const parts = new Intl.DateTimeFormat("he-u-ca-hebrew", { day:"numeric", month:"long", year:"numeric" }).formatToParts(heb);
+    const get = t => parts.find(p => p.type === t)?.value || "";
+    hd = `${gem(+get("day"))} ב${get("month").replace(/^ב/, "")} ${gem(+get("year") % 1000)}`;
+  } catch {}
+  const gd = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
+  const nt = NIGHT ? `נר ${ORD[NIGHT]}` : "נר ראשון: ו׳ 4.12, 17:00";
+  $("#title").innerHTML = ["חנוכות דיגיטליות", hd, gd, nt].filter(Boolean).map(t => `<span class="seg">${esc(t)}</span>`).join('<span class="sep">|</span>');
+}
+
+function gem(n){                                   // number to Hebrew letters, e.g. 787 -> תשפ״ז
+  const H = [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
+  let r = "";
+  for (const [v, c] of H) while (n >= v){ if (n === 15){ r += "טו"; n = 0; break; } if (n === 16){ r += "טז"; n = 0; break; } r += c; n -= v; }
+  return r.length > 1 ? r.slice(0, -1) + "״" + r.slice(-1) : r + "׳";
+}
+
+// ===== assets =====
+function pick(st, n){
+  const ks = Object.keys(st.nights).map(Number).sort((a, b) => a - b);
+  if (!ks.length) return null;
+  let k = ks.filter(x => x <= n).pop();
+  if (k == null) k = ks[0];
+  return { night:k, ...st.nights[k] };
+}
+const stillOf = a => a.type === "image" ? a.src : a.type === "flip" ? a.frames[0] : a.poster || null;
+
+let lottieP = null;
+const loadLottie = () => window.lottie ? Promise.resolve(window.lottie) : (lottieP ||= new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = LOTTIE_SRC; s.onload = () => res(window.lottie); s.onerror = rej; document.head.appendChild(s);
+}));
+
+const flips = new Set();
+setInterval(() => {
+  for (const f of flips){
+    if (!f.img.isConnected){ flips.delete(f); continue; }
+    f.i = (f.i + 1) % f.frames.length; f.img.src = f.frames[f.i];
+  }
+}, 1000 / FPS);
+
+function mount(el, a){
+  el.innerHTML = "";
+  if (!a) return;
+  if (a.type === "image" || a.type === "flip"){
+    const img = new Image(); img.alt = ""; img.decoding = "async"; img.draggable = false;
+    img.src = a.type === "image" ? a.src : a.frames[0]; el.appendChild(img);
+    if (a.type === "flip"){ a.frames.forEach(s => { new Image().src = s; }); flips.add({ img, frames:a.frames, i:0 }); }
+  } else if (a.type === "video"){
+    const v = document.createElement("video");
+    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    if (a.poster) v.poster = a.poster;
+    v.src = a.src; el.appendChild(v); v.play().catch(() => {});
+  } else if (a.type === "lottie"){
+    const d = document.createElement("div"); d.className = "lot"; el.appendChild(d);
+    loadLottie().then(L => L.loadAnimation({ container:d, renderer:"svg", loop:true, autoplay:true, path:a.src,
+      rendererSettings:{ preserveAspectRatio:"xMidYMid slice" } }))
+      .catch(() => { if (a.poster) d.innerHTML = `<img alt="" src="${esc(a.poster)}">`; });
+  }
+}
+
+// ===== strip =====
+let S = [], sel = -1;
+const stage = $("#stage"), track = $("#track");
+let fw = 0, unit = 0, setW = 0, looping = false;
+let x = 0, v = 0, tween = null, hover = false, paused = false, holdUntil = 0, dragging = false;
+
+function measure(){
+  const h = Math.max(260, stage.clientHeight - 56);
+  document.documentElement.style.setProperty("--fh", h + "px");
+  fw = h * 9 / 16; unit = fw + 2 + 12;          // frame + borders + gap
+  setW = unit * S.length;
+}
+function itemHTML(s, i, copy){
+  return `<div class="item${i === sel ? " sel" : ""}" data-i="${i}"${copy ? ' aria-hidden="true"' : ""}>
+    <button class="frame" data-i="${i}" ${copy ? 'tabindex="-1"' : `aria-label="${esc(s.name)}, הגדלה"`}><div class="media"></div></button>
+    <div class="cap">${esc(s.name)}</div></div>`;
+}
+function build(){
+  measure();
+  if (!S.length){ track.innerHTML = ""; stage.insertAdjacentHTML("beforeend", '<div class="empty">החנוכיות הראשונות בדרך</div>'); return; }
+  stage.querySelector(".empty")?.remove();
+  looping = setW > stage.clientWidth;
+  stage.classList.toggle("static", !looping);
+  const copies = looping ? Math.ceil(stage.clientWidth / setW) + 1 : 1;
+  let html = "";
+  for (let c = 0; c < copies; c++) html += S.map((s, i) => itemHTML(s, i, c > 0)).join("");
+  track.innerHTML = html;
+  track.querySelectorAll(".item").forEach(it => mount(it.querySelector(".media"), pick(S[+it.dataset.i], show())));
+  if (!looping){ x = 0; track.style.transform = ""; }
+}
+const wrap = n => ((n % setW) + setW) % setW;
+function hold(ms){ holdUntil = performance.now() + ms; }
+
+let last = performance.now();
+function frame(t){
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (looping){
+    if (tween){
+      const k = Math.min(1, (t - tween.t0) / tween.d), e = 1 - (1 - k) ** 3;
+      x = tween.from + tween.delta * e;
+      if (k >= 1) tween = null;
+    } else if (!dragging && Math.abs(v) > 2){
+      x += v * dt; v *= Math.exp(-dt * 3.2);
+    } else if (!dragging && !paused && !hover && !reduce && t > holdUntil){
+      v = 0; x += SPEED * dt;
+    }
+    x = wrap(x);
+    track.style.transform = `translate3d(${x}px,0,0)`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function glideTo(i){
+  if (!looping) return;
+  const p = i * unit + fw / 2 + 1;               // item centre, measured from the track's right edge
+  let delta = wrap(p - stage.clientWidth / 2 - x);
+  if (delta > setW / 2) delta -= setW;
+  v = 0; tween = { from:x, delta, t0:performance.now(), d:900 };
+}
+function select(i){
+  sel = sel === i ? -1 : i;
+  document.querySelectorAll(".pill").forEach(p => p.setAttribute("aria-pressed", +p.dataset.i === sel));
+  track.querySelectorAll(".item").forEach(it => it.classList.toggle("sel", +it.dataset.i === sel));
+  if (sel >= 0){ glideTo(sel); hold(15000); clearTimeout(select.t); select.t = setTimeout(() => sel >= 0 && select(sel), 15000); }
+  else hold(0);
+}
+function renderPills(){
+  $("#pills").innerHTML = S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.name.split(" ")[0])}</button>`).join("");
+}
+$("#pills").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) select(+p.dataset.i); });
+$("#play").addEventListener("click", () => {
+  paused = !paused; $("#play").textContent = paused ? "המשך" : "עצירה"; $("#play").setAttribute("aria-pressed", paused);
+});
+if (reduce) $("#play").hidden = true;
+
+// drag, wheel, keys
+let sx = 0, sxp = 0, lt = 0, moved = 0, pid = null;
+stage.addEventListener("pointerdown", e => {
+  if (!looping || e.button) return;
+  dragging = true; pid = e.pointerId; sx = sxp = e.clientX; lt = performance.now(); moved = 0; v = 0; tween = null;
+});
+stage.addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && !dragging) hover = true;
+  if (!dragging || e.pointerId !== pid) return;
+  const dx = e.clientX - sxp, now = performance.now();
+  if (Math.abs(e.clientX - sx) > 6 && !stage.classList.contains("drag")){ stage.classList.add("drag"); stage.setPointerCapture(pid); }
+  moved += Math.abs(dx); x += dx;
+  v = 0.8 * v + 0.2 * (dx / Math.max(1, now - lt) * 1000);
+  sxp = e.clientX; lt = now;
+});
+const endDrag = () => { if (!dragging) return; dragging = false; stage.classList.remove("drag"); hold(4000); };
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hover = false; });
+stage.addEventListener("wheel", e => {
+  if (!looping) return;
+  e.preventDefault(); tween = null; v = 0; x += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY); hold(4000);
+}, { passive:false });
+stage.addEventListener("click", e => {
+  if (moved > 6){ moved = 0; return; }
+  const f = e.target.closest(".frame"); if (f) openViewer(+f.dataset.i);
+});
+stage.addEventListener("keydown", e => {
+  if (!looping) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    e.preventDefault(); v = 0;
+    tween = { from:x, delta:(e.key === "ArrowLeft" ? 1 : -1) * unit, t0:performance.now(), d:420 }; hold(5000);
+  }
+});
+
+// ===== viewer =====
+const viewer = $("#viewer"), vtrack = $("#vtrack");
+const vNight = [];
+function slideHTML(s, i){
+  let b = "";
+  for (let n = 1; n <= 8; n++){
+    const ok = !!s.nights[n] && (openAll() || n <= show());
+    b += `<button data-n="${n}" ${ok ? "" : "disabled"} aria-label="נר ${ORD[n]}">${HEB[n]}</button>`;
+  }
+  const h = s.handle ? ` <a href="https://instagram.com/${encodeURIComponent(s.handle)}" target="_blank" rel="noopener">@${esc(s.handle)}</a>` : "";
+  return `<div class="vslide" data-i="${i}"><div class="frame"><div class="media"></div></div>
+    <div class="vname">${esc(s.name)}${h}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><div class="nights">${b}</div>
+    <button class="ctl share" style="border:1px solid #000;padding:0 14px;text-decoration:none">שיתוף</button></div></div>`;
+}
+function setNight(i, n){
+  const a = pick(S[i], n), sl = vtrack.children[i];
+  vNight[i] = a ? a.night : n;
+  mount(sl.querySelector(".media"), a);
+  sl.querySelectorAll(".nights button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === vNight[i]));
+}
+function openViewer(i){
+  vtrack.innerHTML = S.map(slideHTML).join("");
+  S.forEach((_, k) => setNight(k, show()));
+  viewer.classList.add("open"); paused = true;
+  vtrack.children[i].scrollIntoView({ behavior:"instant", inline:"center", block:"nearest" });
+  $("#vclose").focus();
+}
+function closeViewer(){ viewer.classList.remove("open"); vtrack.innerHTML = ""; paused = $("#play").getAttribute("aria-pressed") === "true"; stage.focus({ preventScroll:true }); }
+const cur = () => Math.round(Math.abs(vtrack.scrollLeft) / vtrack.clientWidth);
+const go = d => vtrack.children[Math.max(0, Math.min(S.length - 1, cur() + d))]?.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+$("#vclose").addEventListener("click", closeViewer);
+$("#vnext").addEventListener("click", () => go(1));
+$("#vprev").addEventListener("click", () => go(-1));
+document.addEventListener("keydown", e => {
+  if (!viewer.classList.contains("open")) return;
+  if (e.key === "Escape") closeViewer();
+  if (e.key === "ArrowLeft") go(1);
+  if (e.key === "ArrowRight") go(-1);
+});
+vtrack.addEventListener("click", e => {
+  const sl = e.target.closest(".vslide"); if (!sl) return;
+  const i = +sl.dataset.i, nb = e.target.closest(".nights button");
+  if (nb && !nb.disabled) setNight(i, +nb.dataset.n);
+  if (e.target.closest(".share")) share(i);
+});
+
+function toast(t){ const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2600); }
+async function share(i){
+  const s = S[i], a = pick(s, vNight[i] || show()); if (!a) return;
+  const src = a.type === "video" ? a.src : stillOf(a);
+  if (!src){ toast("אין קובץ לשיתוף בלילה הזה"); return; }
+  try {
+    const blob = await (await fetch(src)).blob();
+    const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg").replace("svg+xml", "svg");
+    const file = new File([blob], `hanukkia-${s.id}-night${a.night}.${ext}`, { type:blob.type });
+    if (navigator.canShare?.({ files:[file] })){ await navigator.share({ files:[file], title:`${s.name}, נר ${ORD[a.night]}`, text:s.handle ? `@${s.handle}` : "" }); return; }
+    const url = URL.createObjectURL(blob), l = document.createElement("a");
+    l.href = url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); toast("נשמר. אפשר להעלות לסטורי.");
+  } catch (err){ if (err?.name !== "AbortError") toast("שיתוף לא זמין כאן. לחיצה ארוכה על התמונה לשמירה."); }
+}
+
+// ===== demo art: hairline hanukkiot, used only without manifest.json =====
+const DEMO = [["נועה לוי","noa.draws"],["אמיר חדאד","amir.ink"],["שירה בן דוד",""],["יואב מזרחי","yoav.mz"],["דנה פרץ","danaperetz"],["ליאור כץ",""],
+  ["מעיין כהן","maayan.c"],["עומר שלום",""],["תמר אדלר","tamar.a"],["יונתן רז",""],["הילה גולן","hila.g"],["רון אביב",""]];
+function demoSVG(k, night, f){
+  const cx = 540, top = 760, st = k % 3, a = 92, base = 1420;
+  const L = `stroke="#000" fill="none" stroke-linecap="round" stroke-linejoin="round"`, W5 = `stroke-width="5"`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#fff"/>`;
+  if (k % 4 === 1) s += `<rect x="170" y="420" width="740" height="1160" ${L} stroke-width="2"/>`;
+  if (k % 4 === 3) s += Array.from({ length:9 }, (_, j) => `<line x1="0" y1="${360 + j * 150}" x2="1080" y2="${360 + j * 150}" stroke="#000" stroke-width="1"/>`).join("");
+  for (let j = 1; j <= 4; j++){
+    const dy = 110 + j * 80;
+    const d = st === 0 ? `M${cx - j * a} ${top} C${cx - j * a} ${top + dy} ${cx - j * a * .4} ${top + dy} ${cx} ${top + dy} C${cx + j * a * .4} ${top + dy} ${cx + j * a} ${top + dy} ${cx + j * a} ${top}`
+          : st === 1 ? `M${cx - j * a} ${top} V${top + dy} H${cx + j * a} V${top}`
+          : `M${cx - j * a} ${top} L${cx} ${top + dy} L${cx + j * a} ${top}`;
+    s += `<path d="${d}" ${L} ${W5}/>`;
+  }
+  s += `<path d="M${cx} ${top - 120} V${base} M${cx - 150} ${base} H${cx + 150}" ${L} ${W5}/>`;
+  const tips = [-4, -3, -2, -1, 1, 2, 3, 4].map(j => cx + j * a);
+  tips.forEach((tx, i) => { s += `<rect x="${tx - 13}" y="${top - 80}" width="26" height="80" ${L} stroke-width="3"/>`; if (i >= 8 - night) s += flame(tx, top - 86, f + i); });
+  s += `<rect x="${cx - 13}" y="${top - 200}" width="26" height="80" ${L} stroke-width="3"/>` + flame(cx, top - 206, f + 9);
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s + "</svg>");
+}
+function flame(x, y, v){
+  const h = 58 + (v % 3) * 8, w = 15 - (v % 3);
+  return `<path d="M${x} ${y - h} C${x + w} ${y - h * .45} ${x + w} ${y} ${x} ${y} C${x - w} ${y} ${x - w} ${y - h * .45} ${x} ${y - h}Z" fill="#000"/>`;
+}
+const demoStudents = () => DEMO.map(([name, handle], k) => {
+  const nights = {};
+  for (let n = 1; n <= 8; n++) nights[n] = k === 1 ? { type:"flip", frames:[0, 1, 2].map(f => demoSVG(k, n, f)) } : { type:"image", src:demoSVG(k, n, 0) };
+  return { id:String(k + 1).padStart(2, "0"), name, handle, nights };
+});
+
+// ===== boot, auto flip, live refresh =====
+let built = null;
+function load(first){
+  return fetch("manifest.json", { cache:"no-store" })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(m => { if (m.built === built) return; built = m.built; S = m.students || []; $("#demo").hidden = true; sel = -1; renderPills(); build(); })
+    .catch(() => { if (!first) return; S = demoStudents(); $("#demo").hidden = false; renderPills(); build(); });
+}
+renderTitle();
+load(true);
+setInterval(() => {
+  renderTitle();
+  if (!isForced){ const n = realNight(); if (n !== NIGHT){ NIGHT = n; renderTitle(); build(); } }
+}, 30000);
+setInterval(() => load(false), 5 * 60000);
+new ResizeObserver(() => { const old = setW; measure(); if (setW !== old || !track.children.length) build(); }).observe(stage);
+}
+</script>
+</body>
+</html>
