@@ -21,8 +21,9 @@
 html{background:var(--bg);transition:background-color 1.2s}
 html,body{margin:0;color:var(--ink);height:100%}body{background:transparent}
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 100% 130% at 50% 108%,var(--glow) 0%,color-mix(in srgb,var(--glow) 60%,var(--bg)) 28%,color-mix(in srgb,var(--glow) 22%,var(--bg)) 58%,transparent 88%)}
-.sky::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:256px;opacity:.35;mix-blend-mode:soft-light}
+  background:radial-gradient(ellipse 72% 100% at 50% 100%,color-mix(in srgb,var(--glow) 85%,var(--bg)) 0%,color-mix(in srgb,var(--glow) 45%,var(--bg)) 26%,color-mix(in srgb,var(--glow) 14%,var(--bg)) 58%,transparent 90%)}
+:root[data-mode=night] .sky{background:radial-gradient(ellipse 48% 78% at 50% 100%,color-mix(in srgb,var(--glow) 90%,var(--bg)) 0%,color-mix(in srgb,var(--glow) 38%,var(--bg)) 22%,color-mix(in srgb,var(--glow) 12%,var(--bg)) 52%,transparent 82%)}
+.sky::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:256px;opacity:.25;mix-blend-mode:soft-light}
 body{font:16px/1.3 "David Libre",David,"Times New Roman",serif;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
