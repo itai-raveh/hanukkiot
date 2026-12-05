@@ -11,7 +11,7 @@
   .chk{display:flex;gap:6px;align-items:center;margin:10px 0}
 </style>
 <label><span>GitHub token (fine-grained, Contents: read and write)</span><input id="token" type="password" autocomplete="off"></label>
-<label><span>Repository</span><input id="repo" type="text" placeholder="itai-raveh/hanukkiot"></label>
+<label><span>Repository</span><input id="repo" type="text" value="itai-raveh/hanukkiot"></label>
 <label><span>Branch</span><input id="branch" type="text" value="main"></label>
 <div class="row"><button id="sync">Sync to site</button><button id="close" class="ghost">Close</button></div>
 <label class="chk"><input id="auto" type="checkbox"> Auto sync every 10 minutes while this window stays open</label>
@@ -108,7 +108,7 @@ function sync() {
 
 onmessage = async e => {
   const m = e.data.pluginMessage; if (!m) return;
-  if (m.type === "settings") { $("token").value = m.value.token || ""; $("repo").value = m.value.repo || ""; $("branch").value = m.value.branch || "main"; }
+  if (m.type === "settings") { $("token").value = m.value.token || ""; $("repo").value = m.value.repo || "itai-raveh/hanukkiot"; $("branch").value = m.value.branch || "main"; }
   if (m.type === "start") log(`${m.total} filled frame(s) found.`);
   if (m.type === "file") files.push({ path: m.path, bytes: new Uint8Array(m.bytes) });
   if (m.type === "error") { log("Error: " + m.message); busy = false; $("sync").disabled = false; }
