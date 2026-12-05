@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>חנוכות דיגיטליות</title>
-<meta name="theme-color" content="#ffffff">
+<title>חנוכיות דיגיטליות</title>
+<meta name="theme-color" content="#efefe8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,33 +14,40 @@
    PICTURE: the students' 9:16 frames themselves, in one slow endless strip.
    COLOUR and TYPE: white, black, nothing else; David Libre only.
    LAYOUT: masthead with dates and name pills, then the strip filling the rest of the screen. */
-:root{color-scheme:light;--ink:#000;--bg:#fff;--line:1px solid #000;--gap:12px;--fh:560px}
+:root{color-scheme:light;--bg:#efefe8;--ink:#000;--glow:#ff9659;--gap:22px;--fh:560px}
+:root[data-mode=night]{color-scheme:dark;--bg:#141414;--ink:#efefe8}
+:root{--line:1px solid var(--ink)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);height:100%}
+html{background:var(--bg);transition:background-color 1.2s}
+html,body{margin:0;color:var(--ink);height:100%}body{background:transparent}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 100% 130% at 50% 108%,var(--glow) 0%,color-mix(in srgb,var(--glow) 60%,var(--bg)) 28%,color-mix(in srgb,var(--glow) 22%,var(--bg)) 58%,transparent 88%)}
+.sky::after{content:"";position:absolute;inset:0;background-image:var(--grain);background-size:256px;opacity:.35;mix-blend-mode:soft-light}
 body{font:16px/1.3 "David Libre",David,"Times New Roman",serif;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible{outline:2px solid #000;outline-offset:2px}
-.page{height:100svh;display:flex;flex-direction:column;border:var(--line)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.page{height:100svh;display:flex;flex-direction:column}
 
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:14px 16px 0}
-.mast{display:grid;gap:12px;justify-items:start}
-h1{font-weight:500;font-size:22px;line-height:1.2;margin:0}
-h1 .sep{padding:0 .3em}h1 .seg{white-space:nowrap}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:18px 22px 0}
+.mast{display:grid;gap:8px;justify-items:start}
+.mast p{margin:0;font-size:17px;font-weight:500;line-height:1.35}
+h1{font-weight:700;font-size:clamp(30px,3vw,44px);line-height:1;margin:0}
+.side{display:grid;gap:10px;justify-items:end}
+.meta{display:flex;gap:18px;align-items:baseline;font-size:17px;font-weight:500}
+.meta .sep{padding:0 .3em}.meta .seg{white-space:nowrap}
 .pills{display:grid;grid-template-columns:repeat(6,auto);gap:6px}
-.pill{border:var(--line);border-radius:99px;padding:2px 14px 3px;font-size:14px;white-space:nowrap;min-height:26px}
-.pill[aria-pressed=true]{background:#000;color:#fff}
-.side{display:grid;gap:6px;justify-items:end;text-align:left;font-size:15px}
-.side p{margin:0}
-.ctl{font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
-.demo{font-size:13px}
+.pill{border:var(--line);border-radius:99px;padding:2px 16px 4px;font-size:17px;white-space:nowrap;min-height:30px;min-width:92px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{font-size:17px;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
+.demo{font-size:13px;margin:0}
 
 .stage{flex:1;position:relative;overflow:hidden;margin-top:22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
 .item{flex:none;display:grid;gap:10px;justify-items:center}
-.frame{display:block;height:var(--fh);aspect-ratio:9/16;border:var(--line);background:#fff;position:relative;overflow:hidden}
-.cap{font-size:15px;direction:rtl}
+.frame{display:block;height:var(--fh);aspect-ratio:9/16;background:transparent;position:relative;overflow:hidden}
+.cap{font-size:17px;direction:rtl}
 .item.sel .cap{text-decoration:underline;text-underline-offset:4px}
 .static .track{position:static;justify-content:center;flex-direction:row-reverse}
 .media{position:absolute;inset:0}
@@ -49,7 +56,7 @@ h1 .sep{padding:0 .3em}h1 .seg{white-space:nowrap}
 .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 
 /* viewer */
-.viewer{position:fixed;inset:0;background:#fff;z-index:10;display:none;flex-direction:column}
+.viewer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
 .viewer.open{display:flex}
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:var(--line)}
 .vbar .ctl{text-decoration:none;border:var(--line);padding:4px 14px}
@@ -62,17 +69,16 @@ h1 .sep{padding:0 .3em}h1 .seg{white-space:nowrap}
 .nights{display:flex;border:var(--line)}
 .nights button{width:44px;height:40px;border-inline-start:var(--line);font-size:17px}
 .nights button:first-child{border-inline-start:0}
-.nights button[aria-pressed=true]{background:#000;color:#fff}
-.nights button:disabled{color:#bbb;cursor:default}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:8px 16px;z-index:12;display:none}
+.nights button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nights button:disabled{opacity:.3;cursor:default}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;z-index:12;display:none}
 
 @media(max-width:760px){
   header{flex-direction:column;gap:12px;padding:16px 14px 0}
-  .mast{display:contents}
-  h1{order:0;font-size:17px}
-  .side{order:1;justify-items:start;text-align:right;font-size:18px;width:100%;grid-template-columns:1fr auto;align-items:end}
-  .side .demo{grid-column:1/-1}
-  .pills{order:2}
+  .mast,.side{width:100%;justify-items:start}
+  h1{font-size:34px}
+  .meta{width:100%;justify-content:space-between;font-size:16px;flex-wrap:wrap;gap:6px 12px}
+  .pill{min-width:0}
   .pills{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
   .pill{font-size:clamp(13px,3.6vw,18px);padding:3px 4px 4px;min-height:34px;overflow:hidden;text-overflow:ellipsis}
   .cap{font-size:clamp(22px,7vw,34px)}
@@ -82,16 +88,17 @@ h1 .sep{padding:0 .3em}h1 .seg{white-space:nowrap}
 </style>
 </head>
 <body>
+<div class="sky" aria-hidden="true"></div>
 <div class="page">
   <header>
     <div class="mast">
-      <h1 id="title">חנוכות דיגיטליות</h1>
-      <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
+      <h1>חנוכיות דיגיטליות</h1>
+      <p>קורס איור למסכים דיגיטליים<br>המחלקה לתקשורת חזותית, שנקר</p>
+      <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
     </div>
     <div class="side">
-      <p>קורס איור למסכים דיגיטליים<br>המחלקה לתקשורת חזותית, שנקר</p>
-      <button class="ctl" id="play" aria-pressed="false">עצירה</button>
-      <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
+      <div class="meta"><span id="title"></span><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
+      <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
     </div>
   </header>
   <div class="stage" id="stage" tabindex="0" aria-label="החנוכיות. גררו או גללו כדי לדפדף">
@@ -132,6 +139,33 @@ let NIGHT = isForced ? forced : realNight();
 const show = () => Math.max(1, NIGHT);
 const openAll = () => isForced || Date.now() > START + 8 * DAY;
 
+// ===== day / night =====
+const forcedMode = params.get("mode");                  // ?mode=day or ?mode=night for preview
+function isNight(){
+  if (forcedMode === "night" || forcedMode === "day") return forcedMode === "night";
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  return h >= 17 || h < 6.5;
+}
+let MODE = "";
+function applyMode(){
+  const m = isNight() ? "night" : "day";
+  if (m === MODE) return false;
+  MODE = m; document.documentElement.dataset.mode = m;
+  document.querySelector('meta[name=theme-color]').content = m === "night" ? "#141414" : "#efefe8";
+  return true;
+}
+// dissolve grain: scattered single pixels, generated once
+{
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d"), d = x.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4){
+    if (Math.random() < 0.28){ const v = Math.random() < 0.5 ? 0 : 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 40 + Math.random() * 90; }
+  }
+  x.putImageData(d, 0, 0);
+  document.documentElement.style.setProperty("--grain", `url(${c.toDataURL()})`);
+}
+applyMode();
+
 // ===== masthead =====
 function renderTitle(){
   const now = new Date();
@@ -144,7 +178,7 @@ function renderTitle(){
   } catch {}
   const gd = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
   const nt = NIGHT ? `נר ${ORD[NIGHT]}` : "נר ראשון: ו׳ 4.12, 17:00";
-  $("#title").innerHTML = ["חנוכות דיגיטליות", hd, gd, nt].filter(Boolean).map(t => `<span class="seg">${esc(t)}</span>`).join('<span class="sep">|</span>');
+  $("#title").innerHTML = [hd, gd, nt].filter(Boolean).map(t => `<span class="seg">${esc(t)}</span>`).join('<span class="sep">|</span>');
 }
 
 function gem(n){                                   // number to Hebrew letters, e.g. 787 -> תשפ״ז
@@ -376,11 +410,12 @@ async function share(i){
 const DEMO = [["נועה לוי","noa.draws"],["אמיר חדאד","amir.ink"],["שירה בן דוד",""],["יואב מזרחי","yoav.mz"],["דנה פרץ","danaperetz"],["ליאור כץ",""],
   ["מעיין כהן","maayan.c"],["עומר שלום",""],["תמר אדלר","tamar.a"],["יונתן רז",""],["הילה גולן","hila.g"],["רון אביב",""]];
 function demoSVG(k, night, f){
+  const INK = MODE === "night" ? "#efefe8" : "#000";
   const cx = 540, top = 760, st = k % 3, a = 92, base = 1420;
-  const L = `stroke="#000" fill="none" stroke-linecap="round" stroke-linejoin="round"`, W5 = `stroke-width="5"`;
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#fff"/>`;
+  const L = `stroke="${INK}" fill="none" stroke-linecap="round" stroke-linejoin="round"`, W5 = `stroke-width="5"`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">`;
   if (k % 4 === 1) s += `<rect x="170" y="420" width="740" height="1160" ${L} stroke-width="2"/>`;
-  if (k % 4 === 3) s += Array.from({ length:9 }, (_, j) => `<line x1="0" y1="${360 + j * 150}" x2="1080" y2="${360 + j * 150}" stroke="#000" stroke-width="1"/>`).join("");
+  if (k % 4 === 3) s += Array.from({ length:9 }, (_, j) => `<line x1="0" y1="${360 + j * 150}" x2="1080" y2="${360 + j * 150}" stroke="${INK}" stroke-width="1"/>`).join("");
   for (let j = 1; j <= 4; j++){
     const dy = 110 + j * 80;
     const d = st === 0 ? `M${cx - j * a} ${top} C${cx - j * a} ${top + dy} ${cx - j * a * .4} ${top + dy} ${cx} ${top + dy} C${cx + j * a * .4} ${top + dy} ${cx + j * a} ${top + dy} ${cx + j * a} ${top}`
@@ -396,7 +431,7 @@ function demoSVG(k, night, f){
 }
 function flame(x, y, v){
   const h = 58 + (v % 3) * 8, w = 15 - (v % 3);
-  return `<path d="M${x} ${y - h} C${x + w} ${y - h * .45} ${x + w} ${y} ${x} ${y} C${x - w} ${y} ${x - w} ${y - h * .45} ${x} ${y - h}Z" fill="#000"/>`;
+  return `<path d="M${x} ${y - h} C${x + w} ${y - h * .45} ${x + w} ${y} ${x} ${y} C${x - w} ${y} ${x - w} ${y - h * .45} ${x} ${y - h}Z" fill="#ff9659"/>`;
 }
 const demoStudents = () => DEMO.map(([name, handle], k) => {
   const nights = {};
@@ -416,6 +451,7 @@ renderTitle();
 load(true);
 setInterval(() => {
   renderTitle();
+  if (applyMode() && !$("#demo").hidden){ S = demoStudents(); build(); }
   if (!isForced){ const n = realNight(); if (n !== NIGHT){ NIGHT = n; renderTitle(); build(); } }
 }, 30000);
 setInterval(() => load(false), 5 * 60000);
