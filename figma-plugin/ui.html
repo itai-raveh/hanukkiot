@@ -75,7 +75,7 @@ async function commit(cfg, students) {
   const all = [...files, { path: "students.json", bytes: json }];
   const changed = all.filter(f => existing.get(f.path) !== gitSha(f.bytes));
   const keep = new Set(all.map(f => f.path));
-  const removed = [...existing.keys()].filter(p => /^entries\/\d{2}[^/]*\/night[1-8](_f\d+)?\.jpg$/.test(p) && !keep.has(p));
+  const removed = [...existing.keys()].filter(p => /^entries\/[^/]+\/night[1-8](_f\d+)?\.jpg$/.test(p) && !keep.has(p));
 
   if (!changed.length && !removed.length) { log("Nothing new. Site already up to date."); return; }
   log(`Uploading ${changed.length} file(s), removing ${removed.length}…`);
@@ -90,7 +90,7 @@ async function commit(cfg, students) {
   for (const p of removed) tree.push({ path: p, mode: "100644", type: "blob", sha: null });
 
   const t = await gh(cfg, "POST", "/git/trees", { base_tree: base, tree });
-  const ids = [...new Set(changed.map(f => f.path.split("/")[1]).filter(Boolean))].sort();
+  const ids = [...new Set(changed.filter(f => f.path.startsWith("entries/")).map(f => (students[f.path.split("/")[1]] || {}).name || f.path.split("/")[1]))];
   const c = await gh(cfg, "POST", "/git/commits", { message: `Figma sync: ${changed.length} changed, ${removed.length} removed${ids.length ? " (" + ids.join(", ") + ")" : ""}`, tree: t.sha, parents: [head] });
   await gh(cfg, "PATCH", `/git/refs/heads/${cfg.branch}`, { sha: c.sha });
   log(`Committed ${c.sha.slice(0, 7)}. Site updates in about a minute.`);
@@ -109,7 +109,7 @@ function sync() {
 onmessage = async e => {
   const m = e.data.pluginMessage; if (!m) return;
   if (m.type === "settings") { $("token").value = m.value.token || ""; $("repo").value = m.value.repo || "itai-raveh/hanukkiot"; $("branch").value = m.value.branch || "main"; }
-  if (m.type === "start") log(`${m.total} filled frame(s) found.`);
+  if (m.type === "start") log(`${m.total} filled frame(s) from ${m.students} student(s).`);
   if (m.type === "file") files.push({ path: m.path, bytes: new Uint8Array(m.bytes) });
   if (m.type === "error") { log("Error: " + m.message); busy = false; $("sync").disabled = false; }
   if (m.type === "done") {

@@ -19,7 +19,7 @@ if (!existsSync(ENTRIES)) { writeFileSync(join(ROOT, "manifest.json"), JSON.stri
 for (const dir of readdirSync(ENTRIES).sort()) {
   const full = join(ENTRIES, dir);
   if (!statSync(full).isDirectory()) continue;
-  const id = dir.split(/[_ ]/)[0];
+  const id = dir;
   const byNight = {};
   for (const f of readdirSync(full)) {
     const m = f.match(RX); if (!m) continue;
@@ -41,7 +41,8 @@ for (const dir of readdirSync(ENTRIES).sort()) {
   }
   if (!Object.keys(nights).length) continue;
   const meta = info[id] || {};
-  students.push({ id, name: meta.name || `מס׳ ${id}`, handle: (meta.handle || "").replace(/^@/, ""), nights });
+  students.push({ id, order: meta.order ?? 999, name: meta.name || "ללא שם", handle: (meta.handle || "").replace(/^@/, ""), nights });
 }
+students.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 writeFileSync(join(ROOT, "manifest.json"), JSON.stringify({ built: new Date().toISOString(), students }, null, 1));
 console.log(`manifest.json: ${students.length} students`);

@@ -14,7 +14,7 @@
    PICTURE: the students' 9:16 frames themselves, in one slow endless strip.
    COLOUR and TYPE: white, black, nothing else; David Libre only.
    LAYOUT: masthead with dates and name pills, then the strip filling the rest of the screen. */
-:root{color-scheme:light;--bg:#efefe8;--ink:#000;--glow:#ff9659;--gap:14px;--fh:560px;--caph:40px}
+:root{color-scheme:light;--bg:#efefe8;--ink:#000;--glow:#ff9659;--gap:14px;--fh:560px;--caph:16px}
 :root[data-mode=night]{color-scheme:dark;--bg:#141414;--ink:#efefe8}
 :root{--line:1px solid var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -46,9 +46,9 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .stage{flex:1;position:relative;overflow:hidden;margin-top:18px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
-.item{flex:none;display:grid;grid-template-rows:var(--fh) var(--caph);justify-items:center;align-items:center}
+.item{flex:none;position:relative}
 .frame{display:block;height:var(--fh);aspect-ratio:9/16;background:transparent;position:relative;overflow:hidden}
-.cap{font-size:14px;direction:rtl}
+.cap{position:absolute;left:12px;bottom:12px;direction:rtl;font-size:15px;line-height:1;padding:5px 14px 7px;border:1px solid #efefe8;border-radius:99px;color:#efefe8;background:rgba(20,20,20,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .static .track{position:static;justify-content:center;flex-direction:row-reverse}
 .media{position:absolute;inset:0}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -74,7 +74,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;z-index:12;display:none}
 
 @media(max-width:760px){
-  :root{--caph:46px;--gap:10px}
+  :root{--caph:12px;--gap:10px}
   header{flex-direction:column;gap:10px;padding:14px 14px 0}
   .mast{width:100%;gap:4px}
   h1{font-size:28px}
@@ -86,7 +86,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
   .pills::-webkit-scrollbar{display:none}
   .pill{flex:none;font-size:15px;min-height:34px;padding:3px 14px 5px}
   .stage{margin-top:12px}
-  .cap{font-size:20px}
+  .cap{font-size:17px;left:10px;bottom:10px}
   .vbar{padding:8px 10px}
   .vslide{padding:10px 8px}
   .vslide .frame{height:min(calc(100svh - 200px),calc((100vw - 16px)*16/9))}
@@ -103,7 +103,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
       <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
     </div>
     <div class="side">
-      <div class="meta"><span id="title"></span><button class="ctl" id="all" hidden>הצגת כולם</button><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
+      <div class="meta"><span id="title"></span><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
       <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
     </div>
   </header>
@@ -297,15 +297,23 @@ requestAnimationFrame(frame);
 
 function toggle(i){
   FILTER.has(i) ? FILTER.delete(i) : FILTER.add(i);
-  document.querySelectorAll(".pill[data-i]").forEach(p => p.setAttribute("aria-pressed", FILTER.has(+p.dataset.i)));
-  $("#all").hidden = !FILTER.size;
+  syncPills();
   x = 0; v = 0; tween = null; build();
 }
-function renderPills(){
-  $("#pills").innerHTML = S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="${FILTER.has(i)}">${esc(s.name)}</button>`).join("");
+function syncPills(){
+  document.querySelectorAll(".pill[data-i]").forEach(p => p.setAttribute("aria-pressed", FILTER.has(+p.dataset.i)));
+  $(".pill[data-all]")?.setAttribute("aria-pressed", !FILTER.size);
 }
-$("#pills").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) toggle(+p.dataset.i); });
-$("#all").addEventListener("click", () => { FILTER.clear(); renderPills(); $("#all").hidden = true; x = 0; build(); });
+function renderPills(){
+  $("#pills").innerHTML = (S.length > 1 ? `<button class="pill" data-all aria-pressed="true">הכל</button>` : "") +
+    S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.name)}</button>`).join("");
+  syncPills();
+}
+$("#pills").addEventListener("click", e => {
+  const p = e.target.closest(".pill"); if (!p) return;
+  if (p.hasAttribute("data-all")){ if (FILTER.size){ FILTER.clear(); syncPills(); x = 0; v = 0; tween = null; build(); } return; }
+  toggle(+p.dataset.i);
+});
 $("#play").addEventListener("click", () => {
   paused = !paused; $("#play").textContent = paused ? "המשך" : "עצירה"; $("#play").setAttribute("aria-pressed", paused);
 });
@@ -448,7 +456,7 @@ let built = null;
 function load(first){
   return fetch("manifest.json", { cache:"no-store" })
     .then(r => { if (!r.ok) throw 0; return r.json(); })
-    .then(m => { if (m.built === built) return; built = m.built; S = m.students || []; $("#demo").hidden = true; FILTER.clear(); $("#all").hidden = true; renderPills(); build(); })
+    .then(m => { if (m.built === built) return; built = m.built; S = m.students || []; $("#demo").hidden = true; FILTER.clear(); renderPills(); build(); })
     .catch(() => { if (!first) return; S = demoStudents(); $("#demo").hidden = false; renderPills(); build(); });
 }
 renderTitle();
