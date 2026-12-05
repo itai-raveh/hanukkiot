@@ -14,7 +14,7 @@
    PICTURE: the students' 9:16 frames themselves, in one slow endless strip.
    COLOUR and TYPE: white, black, nothing else; David Libre only.
    LAYOUT: masthead with dates and name pills, then the strip filling the rest of the screen. */
-:root{color-scheme:light;--bg:#efefe8;--ink:#000;--glow:#ff9659;--gap:22px;--fh:560px}
+:root{color-scheme:light;--bg:#efefe8;--ink:#000;--glow:#ff9659;--gap:14px;--fh:560px;--caph:40px}
 :root[data-mode=night]{color-scheme:dark;--bg:#141414;--ink:#efefe8}
 :root{--line:1px solid var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -29,26 +29,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .page{height:100svh;display:flex;flex-direction:column}
 
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:18px 22px 0}
-.mast{display:grid;gap:8px;justify-items:start}
-.mast p{margin:0;font-size:17px;font-weight:500;line-height:1.35}
-h1{font-weight:700;font-size:clamp(30px,3vw,44px);line-height:1;margin:0}
-.side{display:grid;gap:10px;justify-items:end}
-.meta{display:flex;gap:18px;align-items:baseline;font-size:17px;font-weight:500}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:16px 18px 0}
+.mast{display:grid;gap:6px;justify-items:start}
+.mast p{margin:0;font-size:14px;font-weight:700;line-height:1.35}
+h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
+.side{display:flex;flex-direction:column;gap:8px;align-items:flex-end;margin-inline-start:auto}
+.meta{display:flex;gap:16px;align-items:baseline;font-size:13px;font-weight:700}
 .meta .sep{padding:0 .3em}.meta .seg{white-space:nowrap}
-.pills{display:grid;grid-template-columns:repeat(6,auto);gap:6px}
-.pill{border:var(--line);border-radius:99px;padding:2px 16px 4px;font-size:17px;white-space:nowrap;min-height:30px;min-width:92px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(560px,48vw)}
+.pill{border:var(--line);border-radius:99px;padding:1px 14px 3px;font-size:14px;white-space:nowrap;min-height:24px;min-width:72px;direction:rtl}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.ctl{font-size:17px;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
+.ctl{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
 .demo{font-size:13px;margin:0}
 
-.stage{flex:1;position:relative;overflow:hidden;margin-top:22px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage{flex:1;position:relative;overflow:hidden;margin-top:18px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
-.item{flex:none;display:grid;gap:10px;justify-items:center}
+.item{flex:none;display:grid;grid-template-rows:var(--fh) var(--caph);justify-items:center;align-items:center}
 .frame{display:block;height:var(--fh);aspect-ratio:9/16;background:transparent;position:relative;overflow:hidden}
-.cap{font-size:17px;direction:rtl}
-.item.sel .cap{text-decoration:underline;text-underline-offset:4px}
+.cap{font-size:14px;direction:rtl}
 .static .track{position:static;justify-content:center;flex-direction:row-reverse}
 .media{position:absolute;inset:0}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -74,16 +73,22 @@ h1{font-weight:700;font-size:clamp(30px,3vw,44px);line-height:1;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;z-index:12;display:none}
 
 @media(max-width:760px){
-  header{flex-direction:column;gap:12px;padding:16px 14px 0}
-  .mast,.side{width:100%;justify-items:start}
-  h1{font-size:34px}
-  .meta{width:100%;justify-content:space-between;font-size:16px;flex-wrap:wrap;gap:6px 12px}
-  .pill{min-width:0}
-  .pills{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
-  .pill{font-size:clamp(13px,3.6vw,18px);padding:3px 4px 4px;min-height:34px;overflow:hidden;text-overflow:ellipsis}
-  .cap{font-size:clamp(22px,7vw,34px)}
-  .stage{margin-top:18px}
+  :root{--caph:46px;--gap:10px}
+  header{flex-direction:column;gap:10px;padding:14px 14px 0}
+  .mast{width:100%;gap:4px}
+  h1{font-size:28px}
+  .mast p{font-size:13px}
+  .side{width:100%;align-items:stretch;margin:0}
+  .meta{justify-content:space-between;flex-direction:row;font-size:12px;gap:10px}
+  .meta #title{flex:1}
+  .pills{max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;direction:rtl;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:none;font-size:15px;min-height:34px;padding:3px 14px 5px}
+  .stage{margin-top:12px}
+  .cap{font-size:20px}
   .vbar{padding:8px 10px}
+  .vslide{padding:10px 8px}
+  .vslide .frame{height:min(calc(100svh - 200px),calc((100vw - 16px)*16/9))}
 }
 </style>
 </head>
@@ -97,7 +102,7 @@ h1{font-weight:700;font-size:clamp(30px,3vw,44px);line-height:1;margin:0}
       <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
     </div>
     <div class="side">
-      <div class="meta"><span id="title"></span><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
+      <div class="meta"><span id="title"></span><button class="ctl" id="all" hidden>הצגת כולם</button><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
       <div class="pills" id="pills" role="group" aria-label="סטודנטים"></div>
     </div>
   </header>
@@ -233,19 +238,22 @@ function mount(el, a){
 }
 
 // ===== strip =====
-let S = [], sel = -1;
+let S = [], FILTER = new Set();
+const V = () => FILTER.size ? S.map((_, i) => i).filter(i => FILTER.has(i)) : S.map((_, i) => i);
 const stage = $("#stage"), track = $("#track");
 let fw = 0, unit = 0, setW = 0, looping = false;
 let x = 0, v = 0, tween = null, hover = false, paused = false, holdUntil = 0, dragging = false;
 
 function measure(){
-  const h = Math.max(260, stage.clientHeight - 56);
+  const capH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--caph")) || 40;
+  const h = Math.max(240, stage.clientHeight - capH);
   document.documentElement.style.setProperty("--fh", h + "px");
-  fw = h * 9 / 16; unit = fw + 2 + 12;          // frame + borders + gap
-  setW = unit * S.length;
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+  fw = h * 9 / 16; unit = fw + gap;
+  setW = unit * V().length;
 }
 function itemHTML(s, i, copy){
-  return `<div class="item${i === sel ? " sel" : ""}" data-i="${i}"${copy ? ' aria-hidden="true"' : ""}>
+  return `<div class="item" data-i="${i}"${copy ? ' aria-hidden="true"' : ""}>
     <button class="frame" data-i="${i}" ${copy ? 'tabindex="-1"' : `aria-label="${esc(s.name)}, הגדלה"`}><div class="media"></div></button>
     <div class="cap">${esc(s.name)}</div></div>`;
 }
@@ -257,7 +265,8 @@ function build(){
   stage.classList.toggle("static", !looping);
   const copies = looping ? Math.ceil(stage.clientWidth / setW) + 1 : 1;
   let html = "";
-  for (let c = 0; c < copies; c++) html += S.map((s, i) => itemHTML(s, i, c > 0)).join("");
+  const vis = V();
+  for (let c = 0; c < copies; c++) html += vis.map(i => itemHTML(S[i], i, c > 0)).join("");
   track.innerHTML = html;
   track.querySelectorAll(".item").forEach(it => mount(it.querySelector(".media"), pick(S[+it.dataset.i], show())));
   if (!looping){ x = 0; track.style.transform = ""; }
@@ -285,24 +294,17 @@ function frame(t){
 }
 requestAnimationFrame(frame);
 
-function glideTo(i){
-  if (!looping) return;
-  const p = i * unit + fw / 2 + 1;               // item centre, measured from the track's right edge
-  let delta = wrap(p - stage.clientWidth / 2 - x);
-  if (delta > setW / 2) delta -= setW;
-  v = 0; tween = { from:x, delta, t0:performance.now(), d:900 };
-}
-function select(i){
-  sel = sel === i ? -1 : i;
-  document.querySelectorAll(".pill").forEach(p => p.setAttribute("aria-pressed", +p.dataset.i === sel));
-  track.querySelectorAll(".item").forEach(it => it.classList.toggle("sel", +it.dataset.i === sel));
-  if (sel >= 0){ glideTo(sel); hold(15000); clearTimeout(select.t); select.t = setTimeout(() => sel >= 0 && select(sel), 15000); }
-  else hold(0);
+function toggle(i){
+  FILTER.has(i) ? FILTER.delete(i) : FILTER.add(i);
+  document.querySelectorAll(".pill[data-i]").forEach(p => p.setAttribute("aria-pressed", FILTER.has(+p.dataset.i)));
+  $("#all").hidden = !FILTER.size;
+  x = 0; v = 0; tween = null; build();
 }
 function renderPills(){
-  $("#pills").innerHTML = S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.name.split(" ")[0])}</button>`).join("");
+  $("#pills").innerHTML = S.map((s, i) => `<button class="pill" data-i="${i}" aria-pressed="${FILTER.has(i)}">${esc(s.name)}</button>`).join("");
 }
-$("#pills").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) select(+p.dataset.i); });
+$("#pills").addEventListener("click", e => { const p = e.target.closest(".pill"); if (p) toggle(+p.dataset.i); });
+$("#all").addEventListener("click", () => { FILTER.clear(); renderPills(); $("#all").hidden = true; x = 0; build(); });
 $("#play").addEventListener("click", () => {
   paused = !paused; $("#play").textContent = paused ? "המשך" : "עצירה"; $("#play").setAttribute("aria-pressed", paused);
 });
@@ -359,21 +361,22 @@ function slideHTML(s, i){
     <button class="ctl share" style="border:1px solid #000;padding:0 14px;text-decoration:none">שיתוף</button></div></div>`;
 }
 function setNight(i, n){
-  const a = pick(S[i], n), sl = vtrack.children[i];
+  const a = pick(S[i], n), sl = vtrack.querySelector(`.vslide[data-i="${i}"]`);
   vNight[i] = a ? a.night : n;
   mount(sl.querySelector(".media"), a);
   sl.querySelectorAll(".nights button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === vNight[i]));
 }
 function openViewer(i){
-  vtrack.innerHTML = S.map(slideHTML).join("");
-  S.forEach((_, k) => setNight(k, show()));
+  const vis = V();
+  vtrack.innerHTML = vis.map(k => slideHTML(S[k], k)).join("");
+  vis.forEach(k => setNight(k, show()));
   viewer.classList.add("open"); paused = true;
-  vtrack.children[i].scrollIntoView({ behavior:"instant", inline:"center", block:"nearest" });
+  vtrack.querySelector(`.vslide[data-i="${i}"]`).scrollIntoView({ behavior:"instant", inline:"center", block:"nearest" });
   $("#vclose").focus();
 }
 function closeViewer(){ viewer.classList.remove("open"); vtrack.innerHTML = ""; paused = $("#play").getAttribute("aria-pressed") === "true"; stage.focus({ preventScroll:true }); }
 const cur = () => Math.round(Math.abs(vtrack.scrollLeft) / vtrack.clientWidth);
-const go = d => vtrack.children[Math.max(0, Math.min(S.length - 1, cur() + d))]?.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+const go = d => vtrack.children[Math.max(0, Math.min(vtrack.children.length - 1, cur() + d))]?.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
 $("#vclose").addEventListener("click", closeViewer);
 $("#vnext").addEventListener("click", () => go(1));
 $("#vprev").addEventListener("click", () => go(-1));
@@ -444,7 +447,7 @@ let built = null;
 function load(first){
   return fetch("manifest.json", { cache:"no-store" })
     .then(r => { if (!r.ok) throw 0; return r.json(); })
-    .then(m => { if (m.built === built) return; built = m.built; S = m.students || []; $("#demo").hidden = true; sel = -1; renderPills(); build(); })
+    .then(m => { if (m.built === built) return; built = m.built; S = m.students || []; $("#demo").hidden = true; FILTER.clear(); $("#all").hidden = true; renderPills(); build(); })
     .catch(() => { if (!first) return; S = demoStudents(); $("#demo").hidden = false; renderPills(); build(); });
 }
 renderTitle();
