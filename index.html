@@ -30,7 +30,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .page{height:100svh;display:flex;flex-direction:column;border:1px solid var(--ink)}
 
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:16px 18px 0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:16px 18px 16px;border-bottom:var(--line)}
+#menu{display:none}
 .mast{display:grid;gap:6px;justify-items:start}
 .mast p{margin:0;font-size:14px;font-weight:700;line-height:.9}
 .mast p.demo{line-height:1.3}
@@ -45,13 +46,16 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .ctl{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
 .demo{font-size:13px;margin:0}
 
-.stage{flex:1;position:relative;overflow:hidden;margin-top:18px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage{flex:1;position:relative;overflow:hidden;margin:28px 0 36px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
 .item{flex:none;position:relative}
 .frame{display:block;height:var(--fh);aspect-ratio:9/16;background:transparent;position:relative;overflow:hidden}
 .cap{position:absolute;left:12px;bottom:12px;direction:rtl;font-size:15px;line-height:1;padding:5px 14px 7px;border:1px solid var(--ink);border-radius:99px;color:var(--ink);background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .static .track{position:static;justify-content:center;flex-direction:row-reverse}
+.vert{touch-action:none}
+.vert .track{left:0;right:0;flex-direction:column;align-items:center;direction:rtl}
+.vert.static .track{flex-direction:column}
 .media{position:absolute;inset:0}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .media .lot{width:100%;height:100%}
@@ -76,22 +80,24 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;z-index:12;display:none}
 
 @media(max-width:760px){
-  :root{--caph:12px;--gap:10px}
-  header{flex-direction:column;gap:10px;padding:14px 14px 0}
-  .mast{width:100%;gap:4px}
+  :root{--gap:12px}
+  header{flex-wrap:wrap;gap:10px;padding:14px 14px 12px}
+  .mast{flex:1;gap:5px}
   h1{font-size:28px}
   .mast p{font-size:13px}
-  .side{width:100%;align-items:stretch;margin:0}
-  .meta{justify-content:space-between;flex-direction:row;font-size:12px;gap:10px}
+  #menu{display:block;flex:none;border:var(--line);border-radius:99px;padding:3px 14px 5px;min-height:36px;font-size:15px;font-weight:700}
+  #menu[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+  .side{display:none;width:100%;align-items:stretch;margin:0;gap:12px;padding-top:4px}
+  header.open .side{display:flex}
+  .meta{justify-content:space-between;font-size:13px;gap:10px}
   .meta #title{flex:1}
-  .pills{max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;direction:rtl;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
-  .pills::-webkit-scrollbar{display:none}
-  .pill{flex:none;font-size:15px;min-height:34px;padding:3px 14px 5px}
-  .pillrow{margin:0 -14px;padding:0 14px;overflow-x:auto;scrollbar-width:none}.pillrow::-webkit-scrollbar{display:none}
-  .pillrow .pills{margin:0;padding:0;overflow:visible}
-  #allp{order:-1;flex:none}
-  .stage{margin-top:12px}
-  .cap{font-size:17px;left:10px;bottom:10px}
+  .pillrow{flex-wrap:wrap}
+  .pillrow{gap:6px}
+  .pills{display:contents}
+  #allp{order:-1}
+  .pill{font-size:15px;min-height:36px;padding:3px 14px 5px;min-width:0}
+  .stage{margin:0}
+  .cap{font-size:16px;left:10px;bottom:10px}
   .vbar{padding:8px 10px}
   .vslide{padding:10px 8px}
   .vslide .frame{height:min(calc(100svh - 200px),calc((100vw - 16px)*16/9))}
@@ -106,7 +112,8 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
       <p>קורס איור למסכים דיגיטליים<br>המחלקה לתקשורת חזותית, שנקר</p>
       <p class="demo" id="demo" hidden>איורים לדוגמה, עד שיגיעו העבודות</p>
     </div>
-    <div class="side">
+    <button id="menu" aria-expanded="false" aria-controls="side">סינון</button>
+    <div class="side" id="side">
       <div class="meta"><span id="title"></span><button class="ctl" id="play" aria-pressed="false">עצירה</button></div>
       <div class="pillrow"><div class="pills" id="pills" role="group" aria-label="סטודנטים"></div><button class="pill" id="allp" aria-pressed="true" hidden>הכל</button></div>
     </div>
@@ -239,7 +246,19 @@ const stage = $("#stage"), track = $("#track");
 let fw = 0, unit = 0, setW = 0, looping = false;
 let x = 0, v = 0, tween = null, hover = false, paused = false, holdUntil = 0, dragging = false;
 
+const mqV = matchMedia("(max-width: 760px)");
+let VERT = mqV.matches;
 function measure(){
+  VERT = mqV.matches;
+  stage.classList.toggle("vert", VERT);
+  if (VERT){
+    const gap = parseFloat(getComputedStyle(track).rowGap) || 0;
+    fw = stage.clientWidth - 28;
+    const h = fw * 16 / 9;
+    document.documentElement.style.setProperty("--fh", h + "px");
+    unit = h + gap; setW = unit * V().length;
+    return;
+  }
   const capH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--caph")) || 40;
   const h = Math.max(240, stage.clientHeight - capH);
   document.documentElement.style.setProperty("--fh", h + "px");
@@ -256,9 +275,10 @@ function build(){
   measure();
   if (!S.length){ track.innerHTML = ""; stage.insertAdjacentHTML("beforeend", '<div class="empty">החנוכיות הראשונות בדרך</div>'); return; }
   stage.querySelector(".empty")?.remove();
-  looping = setW > stage.clientWidth;
+  const span = VERT ? stage.clientHeight : stage.clientWidth;
+  looping = setW > span;
   stage.classList.toggle("static", !looping);
-  const copies = looping ? Math.ceil(stage.clientWidth / setW) + 1 : 1;
+  const copies = looping ? Math.ceil(span / setW) + 1 : 1;
   let html = "";
   const vis = V();
   for (let c = 0; c < copies; c++) html += vis.map(i => itemHTML(S[i], i, c > 0)).join("");
@@ -283,7 +303,7 @@ function frame(t){
       v = 0; x += SPEED * dt;
     }
     x = wrap(x);
-    track.style.transform = `translate3d(${x}px,0,0)`;
+    track.style.transform = VERT ? `translate3d(0,${-x}px,0)` : `translate3d(${x}px,0,0)`;
   }
   requestAnimationFrame(frame);
 }
@@ -294,7 +314,12 @@ function toggle(i){
   syncPills();
   x = 0; v = 0; tween = null; build();
 }
+$("#menu").addEventListener("click", () => {
+  const open = !document.querySelector("header").classList.toggle("open") ? false : true;
+  $("#menu").setAttribute("aria-expanded", open);
+});
 function syncPills(){
+  $("#menu").textContent = FILTER.size ? `סינון (${FILTER.size})` : "סינון";
   document.querySelectorAll(".pill[data-i]").forEach(p => p.setAttribute("aria-pressed", FILTER.has(+p.dataset.i)));
   $("#allp").setAttribute("aria-pressed", !FILTER.size);
 }
@@ -317,16 +342,18 @@ if (reduce) $("#play").hidden = true;
 let sx = 0, sxp = 0, lt = 0, moved = 0, pid = null;
 stage.addEventListener("pointerdown", e => {
   if (!looping || e.button) return;
-  dragging = true; pid = e.pointerId; sx = sxp = e.clientX; lt = performance.now(); moved = 0; v = 0; tween = null;
+  const c = VERT ? e.clientY : e.clientX;
+  dragging = true; pid = e.pointerId; sx = sxp = c; lt = performance.now(); moved = 0; v = 0; tween = null;
 });
 stage.addEventListener("pointermove", e => {
   if (e.pointerType === "mouse" && !dragging) hover = true;
   if (!dragging || e.pointerId !== pid) return;
-  const dx = e.clientX - sxp, now = performance.now();
-  if (Math.abs(e.clientX - sx) > 6 && !stage.classList.contains("drag")){ stage.classList.add("drag"); stage.setPointerCapture(pid); }
+  const c = VERT ? e.clientY : e.clientX, now = performance.now();
+  const dx = VERT ? -(c - sxp) : c - sxp;           // vertical: dragging up moves the strip forward
+  if (Math.abs(c - sx) > 6 && !stage.classList.contains("drag")){ stage.classList.add("drag"); stage.setPointerCapture(pid); }
   moved += Math.abs(dx); x += dx;
   v = 0.8 * v + 0.2 * (dx / Math.max(1, now - lt) * 1000);
-  sxp = e.clientX; lt = now;
+  sxp = c; lt = now;
 });
 const endDrag = () => { if (!dragging) return; dragging = false; stage.classList.remove("drag"); hold(4000); };
 stage.addEventListener("pointerup", endDrag);
@@ -334,7 +361,7 @@ stage.addEventListener("pointercancel", endDrag);
 stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hover = false; });
 stage.addEventListener("wheel", e => {
   if (!looping) return;
-  e.preventDefault(); tween = null; v = 0; x += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY); hold(4000);
+  e.preventDefault(); tween = null; v = 0; x += VERT ? e.deltaY : (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY); hold(4000);
 }, { passive:false });
 stage.addEventListener("click", e => {
   if (moved > 6){ moved = 0; return; }
@@ -342,9 +369,10 @@ stage.addEventListener("click", e => {
 });
 stage.addEventListener("keydown", e => {
   if (!looping) return;
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+  const fwd = VERT ? "ArrowDown" : "ArrowLeft", back = VERT ? "ArrowUp" : "ArrowRight";
+  if (e.key === fwd || e.key === back){
     e.preventDefault(); v = 0;
-    tween = { from:x, delta:(e.key === "ArrowLeft" ? 1 : -1) * unit, t0:performance.now(), d:420 }; hold(5000);
+    tween = { from:x, delta:(e.key === fwd ? 1 : -1) * unit, t0:performance.now(), d:420 }; hold(5000);
   }
 });
 
@@ -461,7 +489,7 @@ setInterval(() => {
   if (!isForced){ const n = realNight(); if (n !== NIGHT){ NIGHT = n; renderTitle(); build(); } }
 }, 30000);
 setInterval(() => load(false), 5 * 60000);
-new ResizeObserver(() => { const old = setW; measure(); if (setW !== old || !track.children.length) build(); }).observe(stage);
+new ResizeObserver(() => { const old = setW, oldV = VERT; measure(); if (setW !== old || VERT !== oldV || !track.children.length){ x = 0; build(); } }).observe(stage);
 }
 </script>
 </body>
