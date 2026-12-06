@@ -28,11 +28,12 @@ body{font:16px/1.3 "David Libre",David,"Times New Roman",serif;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.page{height:100svh;display:flex;flex-direction:column}
+.page{height:100svh;display:flex;flex-direction:column;border:1px solid var(--ink)}
 
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:16px 18px 0}
 .mast{display:grid;gap:6px;justify-items:start}
-.mast p{margin:0;font-size:14px;font-weight:700;line-height:1.35}
+.mast p{margin:0;font-size:14px;font-weight:700;line-height:.9}
+.mast p.demo{line-height:1.3}
 h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .side{display:flex;flex-direction:column;gap:8px;align-items:flex-end;margin-inline-start:auto}
 .meta{display:flex;gap:16px;align-items:baseline;font-size:13px;font-weight:700}
@@ -49,7 +50,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .track{position:absolute;top:0;right:0;display:flex;flex-direction:row-reverse;gap:var(--gap);will-change:transform;direction:ltr}
 .item{flex:none;position:relative}
 .frame{display:block;height:var(--fh);aspect-ratio:9/16;background:transparent;position:relative;overflow:hidden}
-.cap{position:absolute;left:12px;bottom:12px;direction:rtl;font-size:15px;line-height:1;padding:5px 14px 7px;border:1px solid #efefe8;border-radius:99px;color:#efefe8;background:rgba(20,20,20,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap{position:absolute;left:12px;bottom:12px;direction:rtl;font-size:15px;line-height:1;padding:5px 14px 7px;border:1px solid var(--ink);border-radius:99px;color:var(--ink);background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .static .track{position:static;justify-content:center;flex-direction:row-reverse}
 .media{position:absolute;inset:0}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
@@ -57,7 +58,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 
 /* viewer */
-.viewer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
+.viewer{position:fixed;inset:0;background:var(--bg);border:1px solid var(--ink);z-index:10;display:none;flex-direction:column}
 .viewer.open{display:flex}
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:var(--line)}
 .vbar .ctl{text-decoration:none;border:var(--line);padding:4px 14px}
@@ -98,7 +99,6 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
 <div class="page">
   <header>
     <div class="mast">
