@@ -69,6 +69,9 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
 .ringv .track{position:absolute;inset:0;transform:none!important;display:block;perspective:1600px;perspective-origin:50% 30%}
 .ringv .item{position:absolute;left:50%;top:50%;will-change:transform}
 .ringv .cap{transition:opacity .3s}
+.zoom{position:absolute;left:18px;bottom:6px;z-index:150;display:none;gap:6px}
+.ringv .zoom{display:flex}
+.zoom button{width:40px;height:40px;border:var(--line);border-radius:99px;font-size:22px;line-height:1;background:var(--bg)}
 .media{position:absolute;inset:0}
 .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .media .lot{width:100%;height:100%}
@@ -112,6 +115,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
   #allp{order:-1}
   .pill{font-size:15px;min-height:36px;padding:3px 14px 5px;min-width:0}
   .stage{position:absolute;inset:0;margin:0}
+  .zoom{left:14px;bottom:calc(20px + env(safe-area-inset-bottom))}
   .gridv .track{padding:var(--hdr,140px) 10px 40px;gap:10px;align-content:start}
   .side .meta{flex-wrap:wrap}
   .cap{font-size:16px;left:14px;bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -144,6 +148,7 @@ h1{font-weight:700;font-size:clamp(24px,2.1vw,32px);line-height:1;margin:0}
   </header>
   <div class="stage" id="stage" tabindex="0" aria-label="החנוכיות. גררו או גללו כדי לדפדף">
     <div class="track" id="track"></div>
+    <div class="zoom" id="zoom"><button data-z="0.8" aria-label="התרחקות">−</button><button data-z="1.25" aria-label="התקרבות">+</button></div>
   </div>
 </div>
 
@@ -275,14 +280,15 @@ let x = 0, v = 0, tween = null, hover = false, paused = false, holdUntil = 0, dr
 
 const mqV = matchMedia("(max-width: 760px)");
 let VIEW = ["strip", "grid", "ring"].includes(store.get("hk-view")) ? store.get("hk-view") : "strip";
-let R = 400;
+let R = 400, Z = 1, Zt = 1;                       // merry-go-round zoom: current and target
 let VERT = mqV.matches;
 function measure(){
   VERT = mqV.matches && VIEW === "strip";
   stage.classList.toggle("vert", VERT);
   stage.classList.toggle("gridv", VIEW === "grid");
   stage.classList.toggle("ringv", VIEW === "ring");
-  const W = stage.clientWidth, H = stage.clientHeight, n = Math.max(1, V().length);
+  const ringReps = Math.max(1, Math.ceil(8 / Math.max(1, V().length)));   // keep at least 8 on the merry-go-round
+  const W = stage.clientWidth, H = stage.clientHeight, n = Math.max(1, V().length) * (VIEW === "ring" ? ringReps : 1);
   if (VIEW === "grid"){
     const pad = mqV.matches ? 10 : 18, gap = mqV.matches ? 10 : 14;
     let best = { c:1, w:0 };
@@ -299,10 +305,10 @@ function measure(){
   }
   track.style.gridTemplateColumns = "";
   if (VIEW === "ring"){
-    const h = Math.min(H * (mqV.matches ? 0.56 : 0.66), 900);
+    const h = Math.min(H * (mqV.matches ? 0.56 : 0.66), 900) * Z;
     document.documentElement.style.setProperty("--fh", h + "px");
     fw = h * 9 / 16;
-    R = Math.max(fw * 0.9, Math.min(W * (mqV.matches ? 0.42 : 0.36), fw * n / (2 * Math.PI) * 1.35));
+    R = Math.max(fw * 0.9, Math.min(W * (mqV.matches ? 0.42 : 0.36) * Z, fw * n / (2 * Math.PI) * 1.35));
     unit = 2 * Math.PI * R / n; setW = 2 * Math.PI * R;
     return;
   }
@@ -332,9 +338,9 @@ function build(){
   if (!S.length){ track.innerHTML = ""; stage.insertAdjacentHTML("beforeend", '<div class="empty">החנוכיות הראשונות בדרך</div>'); return; }
   stage.querySelector(".empty")?.remove();
   const span = VERT ? stage.clientHeight : stage.clientWidth;
-  looping = VIEW === "ring" ? true : VIEW === "grid" ? false : setW > span;
-  stage.classList.toggle("static", !looping && VIEW === "strip");
-  const copies = VIEW === "strip" && looping ? Math.ceil(span / setW) + 1 : 1;
+  looping = VIEW !== "grid" && setW > 0;
+  stage.classList.toggle("static", false);
+  const copies = VIEW === "strip" ? Math.ceil(span / setW) + 1 : VIEW === "ring" ? Math.max(1, Math.ceil(8 / Math.max(1, V().length))) : 1;
   let html = "";
   const vis = V();
   for (let c = 0; c < copies; c++) html += vis.map(i => itemHTML(S[i], i, c > 0)).join("");
@@ -360,7 +366,12 @@ function frame(t){
       v = 0; x += (VIEW === "ring" ? 70 : SPEED) * dt;
     }
     x = wrap(x);
-    if (VIEW === "ring") placeRing(t);
+    if (VIEW === "ring"){
+      if (Math.abs(Zt - Z) > 0.002){                  // ease toward the target zoom, keeping the ring's angle
+        const ang = x / R; Z += (Zt - Z) * Math.min(1, dt * 9); measure(); x = ang * R;
+      }
+      placeRing(t);
+    }
     else track.style.transform = VERT ? `translate3d(0,${-x}px,0)` : `translate3d(${x}px,0,0)`;
   }
   requestAnimationFrame(frame);
@@ -427,6 +438,25 @@ if (reduce) $("#play").hidden = true;
 
 // drag, wheel, keys
 let sx = 0, sxp = 0, lt = 0, moved = 0, pid = null;
+const zoomTo = z => { Zt = Math.max(0.45, Math.min(2.6, z)); hold(4000); };
+$("#zoom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) zoomTo(Zt * +b.dataset.z); });
+$("#zoom").addEventListener("pointerdown", e => e.stopPropagation());
+const touches = new Map(); let pinch0 = 0, pinchZ = 1;
+stage.addEventListener("pointerdown", e => {
+  if (VIEW !== "ring") return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2){ const [a, b] = [...touches.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pinchZ = Zt; dragging = false; }
+}, true);
+stage.addEventListener("pointermove", e => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2 && pinch0){
+    const [a, b] = [...touches.values()]; zoomTo(pinchZ * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0); e.stopImmediatePropagation();
+  }
+}, true);
+const dropTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
+stage.addEventListener("pointerup", dropTouch, true);
+stage.addEventListener("pointercancel", dropTouch, true);
 stage.addEventListener("pointerdown", e => {
   if (!looping || e.button) return;
   const c = VERT ? e.clientY : e.clientX;
@@ -447,6 +477,7 @@ stage.addEventListener("pointerup", endDrag);
 stage.addEventListener("pointercancel", endDrag);
 stage.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hover = false; });
 stage.addEventListener("wheel", e => {
+  if (VIEW === "ring" && e.ctrlKey){ e.preventDefault(); zoomTo(Zt * Math.exp(-e.deltaY * 0.01)); return; }
   if (!looping) return;
   e.preventDefault(); tween = null; v = 0; x += VERT ? e.deltaY : (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY); hold(4000);
 }, { passive:false });
@@ -461,6 +492,8 @@ stage.addEventListener("click", e => {
   openViewer(+f.dataset.i);
 });
 stage.addEventListener("keydown", e => {
+  if (VIEW === "ring" && (e.key === "+" || e.key === "=")){ zoomTo(Zt * 1.25); return; }
+  if (VIEW === "ring" && (e.key === "-" || e.key === "_")){ zoomTo(Zt * 0.8); return; }
   if (!looping) return;
   const fwd = VERT ? "ArrowDown" : "ArrowLeft", back = VERT ? "ArrowUp" : "ArrowRight";
   if (e.key === fwd || e.key === back){
