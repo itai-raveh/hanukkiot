@@ -30,3 +30,9 @@ What it does:
 
 ## File rules
 1080×1920, sRGB. MP4 H.264, muted loop, 6s, under 8MB. Lottie JSON under 1MB, no expressions.
+
+## Manual uploads (Drive)
+Put files in `entries/<id>/drive/` as `nightN.mp4|jpg|png|json`, plus `nightN.poster.jpg` for videos.
+Drive files override the Figma export night by night. The plugin never touches `drive/`.
+Names for these go in `students-manual.json`, which wins over the plugin's `students.json`.
+For a student who also has a Figma section, use that section's folder id (`s…`). Otherwise use `d-<name>`.
